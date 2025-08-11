@@ -1,17 +1,8 @@
 # Importações
-from enum import unique
-from itertools import product
-import json
-from pickle import APPEND
-from tkinter import N
 from flask import Flask, request, jsonify
-from flask_cors import CORS
 from flask_sqlalchemy import SQLAlchemy
 from flask_cors import CORS
 from flask_login import UserMixin
-from sqlalchemy import Nullable
-
-
 
 app = Flask(__name__)
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///ecommerce.db'
@@ -22,8 +13,8 @@ CORS(app)
 # Modelagem
 class User(db.Model, UserMixin):
     id = db.Column(db.Integer, primary_key=True)
-    username = db.Column(db.String(90), nullable=False, unique=True)
-    password = db.Column(db.String(90), nullable=True)
+    username = db.Column(db.String(80), nullable=False, unique=True)
+    password = db.Column(db.String(80), nullable=True)
 
 class Product(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -33,12 +24,13 @@ class Product(db.Model):
 
 @app.route('/login', methods=['POST'])
 def login():
-    data = requets.json
-
+    data = request.json
     user = User.query.filter_by(username=data.get('username')).first()
-    print(user)
-    return jsonify({'message': 'Login feito com sucesso'})
 
+    if user and data.get('password') == user.password:
+            return jsonify ({'message': 'Login feito com sucesso'})
+    
+    return jsonify({'message': 'Login não realizado'}),401
 
 # Adicionando o produto
 @app.route('/api/products/add', methods=['POST'])
